@@ -6,10 +6,12 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @taskflow/shared build && pnpm --filter @taskflow/api prisma:generate && pnpm --filter @taskflow/api build
+    buildCommand: NODE_ENV=development pnpm install --frozen-lockfile && pnpm --filter @taskflow/shared build && pnpm --filter @taskflow/api prisma:generate && pnpm --filter @taskflow/api build
     startCommand: pnpm --filter @taskflow/api start:prod
     healthCheckPath: /api/health
     envVars:
+      - key: NODE_VERSION
+        value: "24.11.1"
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL

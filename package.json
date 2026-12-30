@@ -5,7 +5,7 @@
   "description": "TaskFlow — Full-Stack Project Management System (NestJS + Supabase PostgreSQL/Prisma + Next.js + Expo)",
   "packageManager": "pnpm@10.6.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0 <25.0.0"
   },
   "scripts": {
     "dev:api": "pnpm --filter @taskflow/api dev",
