@@ -11,7 +11,8 @@
     "web": "expo start --web",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test \"src/**/*.spec.ts\""
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "eas-build-post-install": "pnpm --dir ../.. --filter @taskflow/shared build"
   },
   "dependencies": {
     "@expo/vector-icons": "^14.1.0",

@@ -6,21 +6,23 @@
     "orientation": "portrait",
     "scheme": "taskflow",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#fafafa"
+      "backgroundColor": "#0B0C0B"
     },
     "android": {
       "package": "com.taskflow.app",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#18181b"
+        "backgroundColor": "#0B0C0B"
       },
-      "permissions": ["INTERNET"]
+      "permissions": [
+        "INTERNET"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -28,6 +30,13 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "89a86c0e-9b89-4fdc-9a30-5638d6f5703e"
+      }
+    },
+    "owner": "gowthn_18"
   }
 }

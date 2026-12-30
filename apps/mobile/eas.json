@@ -20,7 +20,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR_ACTUAL_BACKEND_DOMAIN/api"
+        "EXPO_PUBLIC_API_URL": "https://taskflow-api-ufn8.onrender.com/api"
       }
     },
     "production": {
@@ -28,7 +28,7 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://YOUR_ACTUAL_BACKEND_DOMAIN/api"
+        "EXPO_PUBLIC_API_URL": "https://taskflow-api-ufn8.onrender.com/api"
       }
     }
   },
