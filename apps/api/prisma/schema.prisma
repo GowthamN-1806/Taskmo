@@ -1,0 +1,96 @@
+// TaskFlow Prisma Schema (Prisma 6 + Supabase Cloud PostgreSQL)
+//
+// Architecture note:
+// - Supabase is used EXCLUSIVELY as the cloud PostgreSQL host (no Supabase Auth or Edge Functions).
+// - DATABASE_URL points to the Supabase pooled connection (PgBouncer / Transaction pooler, port 6543, ?pgbouncer=true) for runtime queries.
+// - DIRECT_URL points to the Supabase direct/session connection (port 5432) for Prisma migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  fullName     String    @map("full_name") @db.VarChar(120)
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  projects Project[]
+  tasks    Task[]
+
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  name        String        @db.VarChar(150)
+  description String?       @db.Text
+  status      ProjectStatus @default(NOT_STARTED)
+  startDate   DateTime?     @map("start_date") @db.Date
+  endDate     DateTime?     @map("end_date") @db.Date
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  // Composite unique constraint enables Task to enforce that its userId matches Project.userId at the DB level.
+  @@unique([id, userId])
+  @@index([userId])
+  @@index([userId, status])
+  @@index([userId, name])
+  @@map("projects")
+}
+
+model Task {
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  projectId   String       @map("project_id") @db.Uuid
+  name        String       @db.VarChar(150)
+  description String?      @db.Text
+  priority    TaskPriority @default(MEDIUM)
+  status      TaskStatus   @default(PENDING)
+  dueDate     DateTime?    @map("due_date") @db.Date
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Composite FK guarantees task.userId always equals parent project.userId inside PostgreSQL itself.
+  project Project @relation(fields: [projectId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([userId, status])
+  @@index([userId, priority])
+  @@index([projectId, status])
+  @@index([projectId, priority])
+  @@index([userId, dueDate])
+  @@map("tasks")
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@taskflow/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaskFlow React Native (Expo) Android application",
+  "scripts": {
+    "start": "echo \"Scaffolded in Phase 1 — Expo mobile app will be built in Phase 5\"",
+    "typecheck": "echo \"mobile typecheck placeholder\"",
+    "lint": "echo \"mobile lint placeholder\""
+  }
+}

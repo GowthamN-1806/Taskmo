@@ -1,0 +1,21 @@
+{
+  "name": "taskflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaskFlow — Full-Stack Project Management System (NestJS + Supabase PostgreSQL/Prisma + Next.js + Expo)",
+  "packageManager": "pnpm@10.6.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @taskflow/api dev",
+    "dev:web": "pnpm --filter @taskflow/web dev",
+    "dev:mobile": "pnpm --filter @taskflow/mobile start",
+    "build:shared": "pnpm --filter @taskflow/shared build",
+    "build:api": "pnpm --filter @taskflow/api build",
+    "build:web": "pnpm --filter @taskflow/web build",
+    "build": "pnpm run build:shared && pnpm run build:api && pnpm run build:web",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
+  }
+}

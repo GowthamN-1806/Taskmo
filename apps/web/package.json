@@ -1,0 +1,12 @@
+{
+  "name": "@taskflow/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaskFlow Next.js web application",
+  "scripts": {
+    "dev": "echo \"Scaffolded in Phase 1 — Next.js web app will be built in Phase 4\"",
+    "build": "echo \"Scaffolded in Phase 1 — Next.js web app will be built in Phase 4\"",
+    "typecheck": "echo \"web typecheck placeholder\"",
+    "lint": "echo \"web lint placeholder\""
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "@taskflow/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TaskFlow NestJS REST API (single backend for web and mobile)",
+  "scripts": {
+    "dev": "echo \"Scaffolded in Phase 2 — NestJS API will be built in Phase 3\"",
+    "build": "echo \"Scaffolded in Phase 2 — NestJS API will be built in Phase 3\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo \"api lint placeholder\"",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "prisma:status": "prisma migrate status",
+    "prisma:studio": "prisma studio",
+    "prisma:seed": "prisma db seed"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0",
+    "@taskflow/shared": "workspace:*",
+    "bcrypt": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/node": "^22.14.0",
+    "prisma": "^6.6.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
