@@ -1,6 +1,5 @@
 # Screenshots
 
-Add genuine screenshots of the running application here once captured:
 
 - `dashboard-dark.png` — Web dashboard (dark theme)
 - `dashboard-light.png` — Web dashboard (light theme)
