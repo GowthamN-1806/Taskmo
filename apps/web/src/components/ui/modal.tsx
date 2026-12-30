@@ -19,7 +19,7 @@ export function Modal({
   title,
   description,
   children,
-  maxWidthClass = 'max-w-lg',
+  maxWidthClass = 'max-w-xl',
 }: ModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -44,37 +44,37 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px]"
         onClick={onClose}
       />
       <div
         className={cn(
-          'relative z-10 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-lg',
+          'relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-xl border border-[var(--border)] bg-[var(--surface-elevated)] shadow-[var(--shadow-md)]',
           maxWidthClass,
         )}
       >
-        <div className="flex items-start justify-between border-b border-[var(--border)] px-5 py-4">
-          <div className="space-y-0.5 pr-4">
+        <div className="flex items-start justify-between border-b border-[var(--border-subtle)] px-6 py-5">
+          <div className="space-y-1 pr-4">
             <h2
               id="modal-title"
-              className="text-sm font-semibold text-[var(--text)]"
+              className="text-[18px] font-semibold tracking-tight text-[var(--text)]"
             >
               {title}
             </h2>
             {description && (
-              <p className="text-xs text-[var(--text-muted)]">{description}</p>
+              <p className="text-[15px] text-[var(--text-muted)]">{description}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+            className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)] cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-6">{children}</div>
       </div>
     </div>
   );

@@ -17,5 +17,13 @@
     "build": "pnpm run build:shared && pnpm run build:api && pnpm run build:web",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint"
+  },
+  "pnpm": {
+    "overrides": {
+      "react": "19.0.0",
+      "react-dom": "19.0.0",
+      "@types/react": "~19.0.10",
+      "@types/react-dom": "~19.0.4"
+    }
   }
 }

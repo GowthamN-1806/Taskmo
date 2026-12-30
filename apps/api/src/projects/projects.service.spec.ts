@@ -23,6 +23,9 @@ describe('ProjectsService', () => {
       project: {
         findFirst: async () => null,
       },
+      task: {
+        count: async () => 0,
+      },
     } as unknown as PrismaService;
 
     const service = new ProjectsService(prismaMock);

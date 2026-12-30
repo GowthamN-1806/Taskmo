@@ -11,29 +11,43 @@ export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
   async getSummary(userId: string): Promise<DashboardSummary> {
-    const [
-      totalProjects,
-      inProgressProjects,
-      totalTasks,
-      completedTasks,
-      pendingTasks,
-      inProgressTasks,
-    ] = await Promise.all([
-      this.prisma.project.count({ where: { userId } }),
-      this.prisma.project.count({
-        where: { userId, status: PrismaProjectStatus.IN_PROGRESS },
+    // 2 grouped queries instead of 6 separate COUNT(*) queries (3x fewer DB round-trips).
+    const [projectGroups, taskGroups] = await Promise.all([
+      this.prisma.project.groupBy({
+        by: ['status'],
+        where: { userId },
+        _count: { _all: true },
       }),
-      this.prisma.task.count({ where: { userId } }),
-      this.prisma.task.count({
-        where: { userId, status: PrismaTaskStatus.COMPLETED },
-      }),
-      this.prisma.task.count({
-        where: { userId, status: PrismaTaskStatus.PENDING },
-      }),
-      this.prisma.task.count({
-        where: { userId, status: PrismaTaskStatus.IN_PROGRESS },
+      this.prisma.task.groupBy({
+        by: ['status'],
+        where: { userId },
+        _count: { _all: true },
       }),
     ]);
+
+    let totalProjects = 0;
+    let inProgressProjects = 0;
+    for (const row of projectGroups) {
+      totalProjects += row._count._all;
+      if (row.status === PrismaProjectStatus.IN_PROGRESS) {
+        inProgressProjects = row._count._all;
+      }
+    }
+
+    let totalTasks = 0;
+    let completedTasks = 0;
+    let pendingTasks = 0;
+    let inProgressTasks = 0;
+    for (const row of taskGroups) {
+      totalTasks += row._count._all;
+      if (row.status === PrismaTaskStatus.COMPLETED) {
+        completedTasks = row._count._all;
+      } else if (row.status === PrismaTaskStatus.PENDING) {
+        pendingTasks = row._count._all;
+      } else if (row.status === PrismaTaskStatus.IN_PROGRESS) {
+        inProgressTasks = row._count._all;
+      }
+    }
 
     return {
       totalProjects,

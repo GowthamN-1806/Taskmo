@@ -2,13 +2,13 @@ import * as React from 'react';
 import { cn } from '@/lib/utils/cn';
 
 const controlBase =
-  'w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] transition-colors focus:border-[var(--border-strong)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/15 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 text-[16px] text-[var(--text)] placeholder:text-[var(--text-subtle)] shadow-[var(--shadow-xs)] transition-colors duration-150 focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]/20 disabled:cursor-not-allowed disabled:bg-[var(--surface-subtle)] disabled:text-[var(--text-muted)]';
 
 export const Input = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
 >(({ className, ...props }, ref) => (
-  <input ref={ref} className={cn(controlBase, 'h-9', className)} {...props} />
+  <input ref={ref} className={cn(controlBase, 'h-[42px]', className)} {...props} />
 ));
 Input.displayName = 'Input';
 
@@ -18,7 +18,7 @@ export const Textarea = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <textarea
     ref={ref}
-    className={cn(controlBase, 'min-h-[84px] py-2 resize-y', className)}
+    className={cn(controlBase, 'min-h-[104px] py-3 resize-y leading-relaxed', className)}
     {...props}
   />
 ));
@@ -28,7 +28,11 @@ export const Select = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement>
 >(({ className, children, ...props }, ref) => (
-  <select ref={ref} className={cn(controlBase, 'h-9 pr-8', className)} {...props}>
+  <select
+    ref={ref}
+    className={cn(controlBase, 'h-[42px] pr-8 cursor-pointer', className)}
+    {...props}
+  >
     {children}
   </select>
 ));
@@ -51,15 +55,19 @@ export function Field({
     <div className="space-y-1.5">
       <label
         htmlFor={htmlFor}
-        className="block text-xs font-medium text-[var(--text)]"
+        className="block text-[15px] font-medium text-[var(--text)]"
       >
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p className="text-xs text-[var(--text-muted)]">{hint}</p>
+        <p className="text-[14px] text-[var(--text-muted)]">{hint}</p>
       )}
-      {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+      {error && (
+        <p className="text-[14px] font-medium text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

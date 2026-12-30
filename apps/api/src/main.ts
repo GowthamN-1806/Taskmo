@@ -53,9 +53,9 @@ async function bootstrap(): Promise<void> {
 
   // Swagger / OpenAPI documentation at GET /api/docs
   const swaggerConfig = new DocumentBuilder()
-    .setTitle('TaskFlow API')
+    .setTitle('Taskmo API')
     .setDescription(
-      'Shared NestJS REST API for TaskFlow Web (Next.js) and Mobile (Expo Android) clients. ' +
+      'Shared NestJS REST API for Taskmo Web (Next.js) and Mobile (Expo Android) clients. ' +
         'Web clients receive refresh tokens via Secure HttpOnly cookies (CSRF origin-checked); ' +
         'mobile clients receive refresh tokens in the response body for storage in Expo SecureStore.',
     )
@@ -72,7 +72,7 @@ async function bootstrap(): Promise<void> {
 
   await app.listen(port);
   logger.log(
-    `TaskFlow API listening on http://localhost:${port}/api (docs: /api/docs, env=${nodeEnv})`,
+    `Taskmo API listening on http://localhost:${port}/api (docs: /api/docs, env=${nodeEnv})`,
   );
 }
 
@@ -80,6 +80,6 @@ bootstrap().catch((error: unknown) => {
   const logger = new Logger('Bootstrap');
   const message =
     error instanceof Error ? error.message : 'Unknown startup error';
-  logger.error(`Failed to start TaskFlow API: ${message}`);
+  logger.error(`Failed to start Taskmo API: ${message}`);
   process.exit(1);
 });

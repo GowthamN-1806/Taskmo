@@ -49,6 +49,6 @@ export class HealthController {
     }
 
     response.status(HttpStatus.OK);
-    return createApiResponse('TaskFlow API is healthy', baseData);
+    return createApiResponse('Taskmo API is healthy', baseData);
   }
 }

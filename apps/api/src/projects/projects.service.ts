@@ -150,26 +150,27 @@ export class ProjectsService {
   }
 
   async findOne(userId: string, projectId: string): Promise<ProjectSummary> {
-    const project = await this.prisma.project.findFirst({
-      where: { id: projectId, userId },
-      include: {
-        _count: {
-          select: { tasks: true },
+    const [project, completedTaskCount] = await Promise.all([
+      this.prisma.project.findFirst({
+        where: { id: projectId, userId },
+        include: {
+          _count: {
+            select: { tasks: true },
+          },
         },
-      },
-    });
+      }),
+      this.prisma.task.count({
+        where: {
+          userId,
+          projectId,
+          status: PrismaTaskStatus.COMPLETED,
+        },
+      }),
+    ]);
 
     if (!project) {
       throw new NotFoundException('Project not found');
     }
-
-    const completedTaskCount = await this.prisma.task.count({
-      where: {
-        userId,
-        projectId: project.id,
-        status: PrismaTaskStatus.COMPLETED,
-      },
-    });
 
     return this.toProjectSummary(project, {
       taskCount: project._count.tasks,

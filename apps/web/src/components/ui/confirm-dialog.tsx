@@ -23,14 +23,11 @@ export function ConfirmDialog({
   loading = false,
 }: ConfirmDialogProps) {
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      title={title}
-      maxWidthClass="max-w-sm"
-    >
-      <p className="text-sm text-[var(--text-muted)]">{description}</p>
-      <div className="mt-5 flex items-center justify-end gap-2">
+    <Modal open={open} onClose={onClose} title={title} maxWidthClass="max-w-md">
+      <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
+        {description}
+      </p>
+      <div className="mt-6 flex items-center justify-end gap-2.5">
         <Button variant="secondary" onClick={onClose} disabled={loading}>
           Cancel
         </Button>

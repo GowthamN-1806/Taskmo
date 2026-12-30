@@ -49,11 +49,11 @@ export default function LoginPage() {
 
   return (
     <div>
-      <div className="mb-5 space-y-1">
-        <h1 className="text-lg font-semibold tracking-tight text-[var(--text)]">
+      <div className="mb-6 space-y-1.5">
+        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--text)]">
           Sign in
         </h1>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-[15px] text-[var(--text-muted)]">
           Enter your credentials to access your workspace.
         </p>
       </div>
@@ -61,7 +61,7 @@ export default function LoginPage() {
       {formError && (
         <div
           role="alert"
-          className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
+          className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-[14px] text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
         >
           {formError}
         </div>
@@ -112,7 +112,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-[var(--text-muted)]">
+      <p className="mt-5 text-center text-[14px] text-[var(--text-muted)]">
         Don&apos;t have an account?{' '}
         <Link
           href="/register"

@@ -33,7 +33,7 @@ describe('HealthController', () => {
 
     assert.equal(mock.statusCode, HttpStatus.OK);
     assert.equal(result.success, true);
-    assert.equal(result.message, 'TaskFlow API is healthy');
+    assert.equal(result.message, 'Taskmo API is healthy');
     assert.equal(result.data.status, 'ok');
     assert.equal(result.data.database, 'connected');
   });

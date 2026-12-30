@@ -3,8 +3,11 @@
 import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
+import { ApiClientError } from '@/lib/api/client';
 import { AuthProvider } from './auth-provider';
 import { ThemeProvider, useTheme } from './theme-provider';
+
+const NON_RETRYABLE_STATUS_CODES = new Set([400, 401, 403, 404, 409, 422, 429]);
 
 function ThemedToaster() {
   const { theme } = useTheme();
@@ -30,9 +33,18 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 20_000,
+            staleTime: 30_000,
+            gcTime: 5 * 60_000,
             refetchOnWindowFocus: false,
-            retry: 1,
+            retry: (failureCount, error) => {
+              if (error instanceof ApiClientError && NON_RETRYABLE_STATUS_CODES.has(error.statusCode)) {
+                return false;
+              }
+              return failureCount < 1;
+            },
+          },
+          mutations: {
+            retry: 0,
           },
         },
       }),

@@ -4,25 +4,27 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { DashboardService } from './dashboard.service';
 
 describe('DashboardService', () => {
-  it('returns user-scoped aggregate statistics', async () => {
-    const projectCounts = [3, 2]; // totalProjects, inProgressProjects
-    const taskCounts = [6, 2, 2, 2]; // totalTasks, completedTasks, pendingTasks, inProgressTasks
-
-    let pIdx = 0;
-    let tIdx = 0;
+  it('returns user-scoped aggregate statistics using grouped queries', async () => {
     const seenUserIds: string[] = [];
 
     const prismaMock = {
       project: {
-        count: async ({ where }: { where: { userId: string } }) => {
+        groupBy: async ({ where }: { where: { userId: string } }) => {
           seenUserIds.push(where.userId);
-          return projectCounts[pIdx++];
+          return [
+            { status: 'NOT_STARTED', _count: { _all: 1 } },
+            { status: 'IN_PROGRESS', _count: { _all: 2 } },
+          ];
         },
       },
       task: {
-        count: async ({ where }: { where: { userId: string } }) => {
+        groupBy: async ({ where }: { where: { userId: string } }) => {
           seenUserIds.push(where.userId);
-          return taskCounts[tIdx++];
+          return [
+            { status: 'COMPLETED', _count: { _all: 2 } },
+            { status: 'PENDING', _count: { _all: 2 } },
+            { status: 'IN_PROGRESS', _count: { _all: 2 } },
+          ];
         },
       },
     } as unknown as PrismaService;
@@ -38,6 +40,7 @@ describe('DashboardService', () => {
       pendingTasks: 2,
       inProgressTasks: 2,
     });
+    assert.equal(seenUserIds.length, 2);
     assert.equal(
       seenUserIds.every((id) => id === 'u-123'),
       true,

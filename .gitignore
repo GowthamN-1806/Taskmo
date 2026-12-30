@@ -7,6 +7,14 @@ node_modules/
 .env.*
 !.env.example
 *.pem
+*.p12
+*.jks
+*.keystore
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
 
 # Build outputs
 dist/

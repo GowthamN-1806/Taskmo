@@ -27,9 +27,16 @@ export class ApiClientError extends Error {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
+type RefreshOutcome =
+  | { status: 'ok'; data: AuthResponse }
+  | { status: 'invalid' }
+  | { status: 'network_error' };
+
 // Access token lives STRICTLY in JavaScript memory (never localStorage/sessionStorage).
 let memoryAccessToken: string | null = null;
-let refreshInFlight: Promise<AuthResponse | null> | null = null;
+let refreshOutcomeInFlight: Promise<RefreshOutcome> | null = null;
 let onSessionExpiredCallback: (() => void) | null = null;
 
 export function getAccessToken(): string | null {
@@ -71,42 +78,57 @@ async function parseErrorResponse(res: Response): Promise<ApiClientError> {
 /**
  * Deduplicates simultaneous refresh calls using a shared in-flight Promise
  * so concurrent 401 responses never replay a rotated refresh token.
+ * Distinguishes invalid/revoked sessions from transient network/timeout errors.
  */
-export async function refreshSessionOnce(): Promise<AuthResponse | null> {
-  if (refreshInFlight) {
-    return refreshInFlight;
+async function refreshSessionOutcome(): Promise<RefreshOutcome> {
+  if (refreshOutcomeInFlight) {
+    return refreshOutcomeInFlight;
   }
 
-  refreshInFlight = (async () => {
+  refreshOutcomeInFlight = (async (): Promise<RefreshOutcome> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({}),
+        signal: controller.signal,
       });
 
-      if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
         setAccessToken(null);
-        return null;
+        return { status: 'invalid' };
+      }
+
+      if (!res.ok) {
+        return { status: 'network_error' };
       }
 
       const json = (await res.json()) as ApiResponse<AuthResponse>;
       if (!json?.data?.accessToken) {
         setAccessToken(null);
-        return null;
+        return { status: 'invalid' };
       }
 
       setAccessToken(json.data.accessToken);
-      return json.data;
+      return { status: 'ok', data: json.data };
     } catch {
-      return null;
+      // Transient network error or timeout must NOT wipe a valid session.
+      return { status: 'network_error' };
     } finally {
-      refreshInFlight = null;
+      clearTimeout(timeoutId);
+      refreshOutcomeInFlight = null;
     }
   })();
 
-  return refreshInFlight;
+  return refreshOutcomeInFlight;
+}
+
+export async function refreshSessionOnce(): Promise<AuthResponse | null> {
+  const outcome = await refreshSessionOutcome();
+  return outcome.status === 'ok' ? outcome.data : null;
 }
 
 export interface RequestOptions extends Omit<RequestInit, 'headers'> {
@@ -133,34 +155,54 @@ export async function apiRequest<T>(
     requestHeaders.Authorization = `Bearer ${memoryAccessToken}`;
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  if (init.signal) {
+    if (init.signal.aborted) controller.abort();
+    else init.signal.addEventListener('abort', () => controller.abort(), { once: true });
+  }
+
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers: requestHeaders,
       credentials: 'include',
+      signal: controller.signal,
     });
-  } catch {
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === 'AbortError';
     throw new ApiClientError(
-      'Unable to reach the server. Check your connection and try again.',
+      isAbort
+        ? 'The request timed out. Please try again.'
+        : 'Unable to reach the server. Check your connection and try again.',
       0,
-      'NETWORK_ERROR',
+      isAbort ? 'TIMEOUT_ERROR' : 'NETWORK_ERROR',
     );
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (res.status === 401 && !skipAuth && !skipRefresh) {
-    const refreshed = await refreshSessionOnce();
-    if (refreshed?.accessToken) {
+    const outcome = await refreshSessionOutcome();
+    if (outcome.status === 'ok') {
       return apiRequest<T>(path, {
         ...options,
         skipRefresh: true,
       });
     }
-    onSessionExpiredCallback?.();
+    if (outcome.status === 'invalid') {
+      onSessionExpiredCallback?.();
+      throw new ApiClientError(
+        'Your session has expired. Please sign in again.',
+        401,
+        'SESSION_EXPIRED',
+      );
+    }
     throw new ApiClientError(
-      'Your session has expired. Please sign in again.',
-      401,
-      'SESSION_EXPIRED',
+      'Unable to verify your session right now. Check your connection and try again.',
+      0,
+      'NETWORK_ERROR',
     );
   }
 

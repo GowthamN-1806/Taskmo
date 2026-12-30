@@ -1,0 +1,32 @@
+# Render Blueprint for TaskFlow NestJS API (apps/api)
+# Configure all `sync: false` secrets securely inside the Render dashboard.
+services:
+  - type: web
+    name: taskflow-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @taskflow/shared build && pnpm --filter @taskflow/api prisma:generate && pnpm --filter @taskflow/api build
+    startCommand: pnpm --filter @taskflow/api start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: REFRESH_TOKEN_TTL_DAYS
+        value: "7"
+      - key: AUTH_RATE_LIMIT_TTL_MS
+        value: "60000"
+      - key: AUTH_RATE_LIMIT_LIMIT
+        value: "10"
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: CORS_ORIGIN
+        sync: false
