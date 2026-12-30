@@ -33,6 +33,11 @@ enum TaskStatus {
   COMPLETED
 }
 
+enum ClientType {
+  WEB
+  MOBILE
+}
+
 model User {
   id           String    @id @default(uuid()) @db.Uuid
   fullName     String    @map("full_name") @db.VarChar(120)
@@ -43,8 +48,30 @@ model User {
 
   projects Project[]
   tasks    Task[]
+  sessions Session[]
 
   @@map("users")
+}
+
+model Session {
+  id                  String     @id @default(uuid()) @db.Uuid
+  userId              String     @map("user_id") @db.Uuid
+  familyId            String     @map("family_id") @db.Uuid
+  refreshTokenHash    String     @unique @map("refresh_token_hash") @db.VarChar(64)
+  clientType          ClientType @map("client_type")
+  expiresAt           DateTime   @map("expires_at")
+  revokedAt           DateTime?  @map("revoked_at")
+  replacedBySessionId String?    @map("replaced_by_session_id") @db.Uuid
+  createdAt           DateTime   @default(now()) @map("created_at")
+  updatedAt           DateTime   @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("sessions")
 }
 
 model Project {

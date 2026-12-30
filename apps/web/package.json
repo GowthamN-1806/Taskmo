@@ -4,9 +4,35 @@
   "private": true,
   "description": "TaskFlow Next.js web application",
   "scripts": {
-    "dev": "echo \"Scaffolded in Phase 1 — Next.js web app will be built in Phase 4\"",
-    "build": "echo \"Scaffolded in Phase 1 — Next.js web app will be built in Phase 4\"",
-    "typecheck": "echo \"web typecheck placeholder\"",
-    "lint": "echo \"web lint placeholder\""
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test \"src/**/*.spec.ts\""
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.0.1",
+    "@tanstack/react-query": "^5.72.2",
+    "@taskflow/shared": "workspace:*",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.487.0",
+    "next": "^15.3.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-hook-form": "^7.55.0",
+    "sonner": "^2.0.3",
+    "tailwind-merge": "^3.2.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.3",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
   }
 }

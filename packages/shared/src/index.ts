@@ -21,6 +21,13 @@ export enum TaskPriority {
   HIGH = 'HIGH',
 }
 
+export enum ClientType {
+  WEB = 'web',
+  MOBILE = 'mobile',
+}
+
+export type SortOrder = 'asc' | 'desc';
+
 export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   [ProjectStatus.NOT_STARTED]: 'Not Started',
   [ProjectStatus.IN_PROGRESS]: 'In Progress',
@@ -39,6 +46,38 @@ export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
   [TaskPriority.HIGH]: 'High',
 };
 
+export interface ApiResponse<T = unknown> {
+  success: true;
+  message: string;
+  data: T;
+}
+
+export interface ApiErrorResponse {
+  success: false;
+  message: string;
+  error: {
+    code: string;
+    statusCode: number;
+    details?: string[];
+  };
+  path: string;
+  timestamp: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  meta: PaginationMeta;
+}
+
 export interface UserSummary {
   id: string;
   fullName: string;
@@ -48,6 +87,12 @@ export interface UserSummary {
 
 export interface AuthResponse {
   accessToken: string;
+  expiresIn: string;
+  /**
+   * Present for `mobile` clients (stored in Expo SecureStore).
+   * For `web` clients, the refresh token is issued as a Secure, HttpOnly cookie instead.
+   */
+  refreshToken?: string;
   user: UserSummary;
 }
 
@@ -76,6 +121,10 @@ export interface TaskItem {
   dueDate: string | null;
   createdAt: string;
   updatedAt: string;
+  project?: {
+    id: string;
+    name: string;
+  };
 }
 
 export interface DashboardSummary {
@@ -83,5 +132,6 @@ export interface DashboardSummary {
   totalTasks: number;
   completedTasks: number;
   pendingTasks: number;
-  projectsInProgress: number;
+  inProgressProjects: number;
+  inProgressTasks: number;
 }
